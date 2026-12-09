@@ -12,7 +12,7 @@ micronaut-discovery-client = "5.2.0"
 micronaut-reactor = "4.3.0"
 micronaut-session = "5.2.0"
 micronaut-serde = "3.2.6"
-micronaut-test = "5.0.0"
+micronaut-test = "5.2.0"
 
 [libraries]
 # Core
