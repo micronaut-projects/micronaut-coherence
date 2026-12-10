@@ -1,6 +1,2 @@
 version projectVersion
 group projectGroup
-
-repositories {
-    mavenCentral()
-}
