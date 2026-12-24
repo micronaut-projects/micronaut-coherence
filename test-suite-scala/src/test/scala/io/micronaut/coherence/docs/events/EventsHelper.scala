@@ -18,10 +18,11 @@ object EventsHelper:
   def awaitListeners(map: NamedMap[?, ?], count: Int): Unit =
     assertTrue(awaitTrue(listenerCount(map) >= count), s"Expected at least $count listeners on map ${map.getName}")
     // the remaining listeners of the cache are registered by the same asynchronous task, so wait until no more arrive
-    var registered = -1
-    while registered != listenerCount(map) do
-      registered = listenerCount(map)
+    def registered: Boolean =
+      val before = listenerCount(map)
       Thread.sleep(500)
+      listenerCount(map) == before
+    assertTrue(awaitTrue(registered), s"The listeners on map ${map.getName} keep changing")
 
   private def listenerCount(map: NamedMap[?, ?]): Int =
     val service = map.getService match

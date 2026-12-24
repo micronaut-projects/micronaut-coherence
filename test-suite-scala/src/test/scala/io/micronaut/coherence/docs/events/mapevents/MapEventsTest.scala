@@ -59,9 +59,9 @@ class MapEventsTest:
     EventsHelper.awaitListeners(people, 2)
     EventsHelper.awaitListeners(foo, 1)
     EventsHelper.awaitListeners(test, 1)
-    EventsHelper.awaitListeners(orders, 1)
-    EventsHelper.awaitListeners(customerOrders, 1)
-    EventsHelper.awaitListeners(catalogOrders, 1)
+    EventsHelper.awaitListeners(orders, 3)
+    EventsHelper.awaitListeners(customerOrders, 3)
+    EventsHelper.awaitListeners(catalogOrders, 3)
 
     people.put("homer", Person("Homer", "Simpson", 39, "male"))
     people.put("bart", Person("Bart", "Simpson", 10, "male"))
