@@ -4,4 +4,9 @@ A Coherence link:{coherenceApi}com/tangosol/net/topic/NamedTopic.html[NamedTopic
 
 A typical stand-alone Coherence application would create a `NamedTopic` along with `Publisher` or `Subscriber` instances to publish to or subscribe to topics. Injection of topics into Micronaut applications is already covered in <<injectNamedTopic,Injecting NamedTopics>>. With Micronaut messaging this becomes much simpler.
 
+[.multi-language-text.lang-scala]
+--
+NOTE: Micronaut Scala 1.0.0-M3 cannot compile classes annotated with `@CoherenceTopicListener`, so the examples of this chapter have no Scala version yet.
+--
+
 With Micronaut Coherence Messaging publishers and subscribers beans are created by writing suitably annotated interfaces.
