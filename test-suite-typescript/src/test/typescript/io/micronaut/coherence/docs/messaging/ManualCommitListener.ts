@@ -17,7 +17,11 @@ export class ManualCommitListener {
     receive(element: Subscriber.Element<Product>): void {
         this.products.push(element.getValue());  // ... process message ...
         // manually commit the element, without blocking the event loop
-        element.commitAsync();
+        element.commitAsync().then(result => {
+            if (!result.isSuccess()) {
+                console.error(`The message was not committed: ${result}`);
+            }
+        }, error => console.error("The commit failed", error));
     }
     // end::manual[]
 

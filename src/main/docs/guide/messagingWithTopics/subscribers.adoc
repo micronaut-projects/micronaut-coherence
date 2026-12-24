@@ -11,9 +11,9 @@ snippet::io.micronaut.coherence.docs.messaging.ProductListener[tags="imports,cla
 [.lang-typescript]
 [IMPORTANT]
 ====
-Do not make a listener method `async`. Micronaut does not wait for the promise that it returns: the message is committed as if it had been processed, also if a later `await` fails, and the next message is received.
+Do not make a listener method `async`. Micronaut does not wait for the promise that it returns: the next message is received before the promise settles, and unless the commit strategy is `MANUAL`, the message is committed as if it had been processed, also if a later `await` fails.
 
-An `async *` method is no alternative. Without `@SendTo` its body never runs, and with `@SendTo` the message is committed before the body has finished.
+An `async *` method is no alternative. Without `@SendTo` its body never runs, and with `@SendTo` Micronaut does not wait for it either.
 ====
 
 === Method Parameter Bindings
@@ -84,4 +84,4 @@ snippet::io.micronaut.coherence.docs.messaging.ManualCommitListener[tags="manual
 In the example above a `MANUAL` commit strategy is used. The element will be committed by the application code at the end of the handler method. To be able to manually commit a message the method must take the `Element` as a parameter so that application code can access the commit methods.
 
 [.lang-typescript]
-NOTE: `commitAsync()` does not block the event loop while Coherence commits the message, as `commit()` would.
+NOTE: `commitAsync()` does not block the event loop while Coherence commits the message, as `commit()` would. Handle its result, because nothing else reports a commit that fails.

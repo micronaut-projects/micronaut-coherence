@@ -6,6 +6,7 @@ import { Property } from "java:io.micronaut.context.annotation";
 import { MicronautTest } from "java:io.micronaut.test.extensions.junit5.annotation";
 import { Inject } from "java:jakarta.inject";
 import { Assertions, BeforeEach, Test } from "java:org.junit.jupiter.api";
+import { Mono } from "java:reactor.core.publisher";
 import type { int } from "micronaut";
 import { eventually } from "../Eventually";
 import { Book } from "../model/Book";
@@ -52,6 +53,10 @@ export class MessagingTest {
     @Test
     async testReactivePublisher(): Promise<void> {
         const subscriber = this.session.getTopic<Book>("books").createSubscriber();
+
+        const sent = await this.bookClient.sendBook(Mono.just(new Book(new UUID(), "Micronaut in Action", 400)));
+        Assertions.assertEquals("Micronaut in Action", sent!.title);
+        Assertions.assertEquals("Micronaut in Action", (await receive(subscriber)).title);
 
         const titles: string[] = [];
         for await (const book of this.bookClient.sendBooks(books())) {
