@@ -8,6 +8,9 @@ snippet::io.micronaut.coherence.docs.injection.maps.PeopleService[tags="inject"]
 In this example the injection point field name is used to determine the cache name to inject,
 so a `NamedMap` bean with an underlying cache name of `people` will be injected.
 
+[.lang-typescript]
+NOTE: The methods of a `NamedMap`, such as `get` and `put`, block the event loop until Coherence has answered. Use its asynchronous form instead, for example `await people.async().get("homer")`, or inject an `AsyncNamedMap`.
+
 == Specify the Map/Cache Name
 
 Sometimes the name of the map or cache being injected needs to be different to the injection point name.
