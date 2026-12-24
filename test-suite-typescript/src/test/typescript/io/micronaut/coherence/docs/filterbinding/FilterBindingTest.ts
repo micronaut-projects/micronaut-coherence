@@ -27,5 +27,6 @@ export class FilterBindingTest {
         await people.put("lisa", new Person("Lisa", "Simpson", 8, "female"));
 
         Assertions.assertEquals("homer", [...this.view.adultMales.keySet()].join());
+        Assertions.assertEquals("marge", [...this.view.adultFemales.keySet()].join());
     }
 }
