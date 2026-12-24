@@ -58,6 +58,7 @@ export class NamedMapInjectionTest {
         Assertions.assertInstanceOf(ContinuousQueryCache, views.map);
         Assertions.assertEquals("homer,maggie,marge,ned", [...views.map.keySet()].sort().join());
         Assertions.assertEquals("homer,maggie,marge", [...views.simpsons.keySet()].sort().join());
+        Assertions.assertEquals("homer", [...views.adultMaleSimpsons.keySet()].join());
         Assertions.assertEquals("1,36,39,60", [...views.ages.values()].sort((a, b) => a - b).join());
     }
 }
