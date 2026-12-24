@@ -58,11 +58,11 @@ data stereotype interfaces (e.g., ``CrudRepository`` and the like).  In fact, th
 be able to fully utilize Coherence.
 ====
 
-snippet::io.micronaut.coherence.docs.repository.CoherenceBookRepository[tags="imports,clazz", languages="java,kotlin,groovy"]
+snippet::io.micronaut.coherence.docs.repository.CoherenceBookRepository[tags="imports,clazz", languages="java,kotlin,groovy,scala"]
 
 or for an asynchronous repository:
 
-snippet::io.micronaut.coherence.docs.repository.CoherenceAsyncBookRepository[tags="imports,clazz", languages="java,kotlin,groovy"]
+snippet::io.micronaut.coherence.docs.repository.CoherenceAsyncBookRepository[tags="imports,clazz", languages="java,kotlin,groovy,scala"]
 
 Even though developers are restricted in what interfaces they can implement when extending
 ``AbstractCoherenceRepository``, it does provide the same features of ``CrudRepository`` and more!  We recommend
