@@ -13,7 +13,11 @@ class TransientInjectionTest:
   def testInjectionOnDeserialization(): Unit =
     val serializer = DefaultSerializer()
 
-    val binary = ExternalizableHelper.toBinary(InjectableBean("hello"), serializer)
-    val bean = ExternalizableHelper.fromBinary[InjectableBean](binary, serializer)
+    def roundTrip(bean: InjectableBean): InjectableBean =
+      ExternalizableHelper.fromBinary[InjectableBean](ExternalizableHelper.toBinary(bean, serializer), serializer)
 
+    val bean = roundTrip(InjectableBean("hello"))
     assertEquals("HELLO", bean.getConvertedText)
+
+    // The injected converter is not part of the serialized form
+    assertEquals("HELLO", roundTrip(bean).getConvertedText)

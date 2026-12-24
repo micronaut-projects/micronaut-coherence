@@ -10,6 +10,7 @@ import scala.compiletime.uninitialized
 // tag::clazz[]
 class InjectableBean(text: String) extends Injectable, Serializable:
 
+  @transient
   @Inject
   var converter: Converter[String, String] = uninitialized
 

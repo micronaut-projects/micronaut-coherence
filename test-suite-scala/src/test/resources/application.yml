@@ -1,5 +1,5 @@
 coherence:
-  cluster: docs-cluster
+  cluster: docs-cluster-scala
   ttl: 0
   distributed:
     localstorage: true
