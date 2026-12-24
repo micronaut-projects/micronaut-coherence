@@ -5,8 +5,14 @@ for example the asynchronous forms of both classes, and views.
 The simplest way to inject a `NamedMap` is to just annotate the injection point with `@jakarta.inject.Inject`.
 
 snippet::io.micronaut.coherence.docs.injection.maps.PeopleService[tags="inject"]
+
 In this example the injection point field name is used to determine the cache name to inject,
 so a `NamedMap` bean with an underlying cache name of `people` will be injected.
+
+[.multi-language-text.lang-scala]
+--
+NOTE: The setter that Scala generates for a `var` does not carry the name of the property, so in Scala the name of the map or cache is always given with `@Name`.
+--
 
 == Specify the Map/Cache Name
 
