@@ -24,6 +24,9 @@ In this case the annotation does not need any other attributes.
 [.lang-python]
 NOTE: In Python a filter binding annotation is a function returning a decorator, meta-annotated with `@FilterBinding` like the Java annotation type.
 
+[.lang-typescript]
+NOTE: In TypeScript a filter binding annotation is a constant that is declared with `annotation`, with `@FilterBinding` as its meta-annotation.
+
 === Create the `FilterFactory`
 
 Now create the link:{api}/io/micronaut/coherence/FilterFactory.html[FilterFactory] implementation that will produce instances of the required `Filter`.
