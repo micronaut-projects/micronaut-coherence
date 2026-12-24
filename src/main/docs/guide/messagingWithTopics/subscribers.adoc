@@ -11,9 +11,9 @@ snippet::io.micronaut.coherence.docs.messaging.ProductListener[tags="imports,cla
 [.lang-typescript]
 [IMPORTANT]
 ====
-Do not make a listener method `async`. Micronaut does not wait for the promise that it returns: the next message is received before the promise settles, and unless the commit strategy is `MANUAL`, the message is committed as if it had been processed, also if a later `await` fails.
+Do not make a listener method `async`. Micronaut does not wait for the promise that it returns: the next message can be received before the promise settles, and unless the commit strategy is `MANUAL`, the message is committed as if it had been processed, also if a later `await` fails.
 
-An `async *` method is no alternative. Without `@SendTo` its body never runs, and with `@SendTo` Micronaut does not wait for it either.
+An `async *` method is no alternative. Without `@SendTo` its body never runs, and with `@SendTo` Micronaut does not wait for it either, unless the method is `@Blocking`.
 ====
 
 === Method Parameter Bindings

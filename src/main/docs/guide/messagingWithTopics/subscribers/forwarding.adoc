@@ -15,6 +15,6 @@ snippet::io.micronaut.coherence.docs.messaging.ReactiveProductQuantityListener[t
 <3> The return is mapped from the `Mono` to the value of the quantity
 
 [.lang-typescript]
-IMPORTANT: Unless the commit strategy is `MANUAL`, the message is committed before an `async *` method has finished. If the method fails after that, the failure is only logged, and the message is not received again.
+IMPORTANT: Unless the commit strategy is `MANUAL` or the method is `@Blocking`, the message can be committed before an `async *` method has finished. If the method fails, the failure is only logged, and the message is committed all the same.
 
 

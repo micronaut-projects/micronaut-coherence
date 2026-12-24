@@ -25,6 +25,8 @@ export class RepositoryTest {
         Assertions.assertEquals(1, this.coherenceBookRepository.count());
         const longBooks = this.coherenceBookRepository.getAll(Filters.greater(Extractors.extract("pages"), 100));
         Assertions.assertEquals(`${book.uuid}`, [...longBooks].map(b => `${b.uuid}`).join());
+        const longerBooks = this.coherenceBookRepository.getAll(Filters.greater(Extractors.extract("pages"), 400));
+        Assertions.assertEquals(0, [...longerBooks].length);
         Assertions.assertEquals(1, await this.coherenceAsyncBookRepository.count());
 
         await this.bookRepository.deleteAll();
