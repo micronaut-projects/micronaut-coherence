@@ -1,0 +1,16 @@
+package io.micronaut.coherence.docs.injection.subscriber
+
+// tag::imports[]
+import com.tangosol.net.topic.Subscriber
+import io.micronaut.coherence.annotation.Name
+import io.micronaut.coherence.annotation.WhereFilter
+import io.micronaut.coherence.docs.model.Order
+import io.micronaut.http.annotation.Controller
+// end::imports[]
+import io.micronaut.context.annotation.Requires
+
+@Requires(property = "spec.name", value = "TopicInjectionTest")
+// tag::clazz[]
+@Controller
+class FilteredOrderController(@Name("orders") @WhereFilter("productId = 'AB1234'") val topic: Subscriber[Order])
+// end::clazz[]

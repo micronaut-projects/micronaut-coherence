@@ -10,6 +10,11 @@ snippet::io.micronaut.coherence.docs.injection.topics.TopicsBean[tags="inject"]
 In this example the injection point field name is used to determine the topic name to inject,
 so a `NamedTopic` bean with an underlying topic name of `people` will be injected.
 
+[.multi-language-text.lang-scala]
+--
+NOTE: The setter that Scala generates for a `var` does not carry the name of the property, so in Scala the name of the topic is always given with `@Name`.
+--
+
 As an alternative to using a `NamedTopic` directly in code, Coherence Micronaut also supports annotating methods directly as publishers and subscribers using the same approach as Micronaut Messaging. See the <<messagingWithTopics.adoc,Micronaut Messaging with Coherence Topics>> section of the documentation.
 
 == Specify the Topic Name
