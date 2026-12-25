@@ -46,11 +46,13 @@ or calling `Coherence.closeAll()` from a listener.
 
 If you create the default draining member yourself before Micronaut starts, use
 `CoherenceConfiguration.builder().withDrainOnShutdown(timeout).buildForManagedServer()`.
-A member created before Micronaut reads the application configuration needs an explicit
-drain timeout. Micronaut rejects a member that would ignore the requested drain or
-run a competing JVM shutdown hook.
-Disabling global cleanup with `coherence.micronaut.autoCleanup=false` leaves Micronaut
-responsible for shutting down its own bean.
+If you also set `coherence.server.drain.timeout`, it must match the existing member's timeout.
+Micronaut rejects a missing or conflicting policy and a competing JVM shutdown hook.
+
+Micronaut shuts down its own bean even with `coherence.micronaut.autoCleanup=false`.
+When any registered member has a drain policy, Micronaut skips global cleanup even
+with `autoCleanup=true`. This prevents a different context from retrying a failed drain.
+Close any additional named clients or instances you create yourself.
 
 The timeout limits one evacuation attempt. If the attempt times out or fails, the member
 continues serving storage and shutdown can wait indefinitely. Keep a management path

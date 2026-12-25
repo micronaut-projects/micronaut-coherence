@@ -58,6 +58,11 @@ class SafeDrainTest {
             var target = launch("target");
             request(client, "target", true);
             target.destroy();
+            awaitFile(target, "work-started");
+            // Finish an independent request while the target still has graceful work in flight.
+            request(client, "first", false);
+            assertFalse(Files.exists(directory.resolve("destroyed")));
+            Files.createFile(directory.resolve("finish-work"));
             awaitFile(target, "timed-out");
             assertTrue(target.isAlive());
             assertFalse(Files.exists(directory.resolve("destroyed")));

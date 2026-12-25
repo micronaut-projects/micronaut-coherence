@@ -64,14 +64,21 @@ class ShutdownObserver implements GracefulShutdownCapable {
     public CompletionStage<?> shutdownGracefully() {
         assertTrue(member.isStarted());
         assertTrue(member.getCluster().getLocalMember().getCurrentDrain().isEmpty());
-        administrator = Thread.ofPlatform().name("test-administrator").start(this::recover);
-        return CompletableFuture.completedFuture(null);
+        var work = new CompletableFuture<Void>();
+        administrator = Thread.ofPlatform().name("test-administrator").start(() -> recover(work));
+        return work;
     }
 
-    private void recover() {
+    private void recover(CompletableFuture<Void> work) {
         try {
             var cluster = member.getCluster();
             var local = cluster.getLocalMember();
+            Files.createFile(directory.resolve("work-started"));
+            await(() -> Files.exists(directory.resolve("finish-work")));
+            assertTrue(member.isStarted());
+            assertTrue(local.getCurrentDrain().isEmpty());
+            work.complete(null);
+
             await(() -> local.getCurrentDrain()
                     .map(d -> d.getStatus().getState() == DrainStatus.State.TIMED_OUT).orElse(false));
             var drain = local.getCurrentDrain().orElseThrow();

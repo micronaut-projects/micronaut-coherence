@@ -76,6 +76,17 @@ class CoherenceDrainTest {
     }
 
     @Test
+    void rejectsAnExistingManagedMemberWithADifferentTimeout() {
+        var config = CoherenceConfiguration.builder().withDrainOnShutdown(Duration.ofSeconds(10)).buildForManagedServer();
+        try (var existing = Coherence.clusterMember(config)) {
+            var failure = failedStart(Map.of(Coherence.PROP_DRAIN_TIMEOUT, "2m"));
+            assertTrue(failure.getMessage().contains(Coherence.PROP_DRAIN_TIMEOUT), failure::getMessage);
+            assertFalse(existing.isStarted());
+            assertFalse(existing.isClosed());
+        }
+    }
+
+    @Test
     void remoteModesNeverApplyTheServerDrainPolicy() {
         for (var mode : new Coherence.Mode[]{Coherence.Mode.ClientFixed, Coherence.Mode.Grpc, Coherence.Mode.GrpcFixed}) {
             try (var context = ApplicationContext.run(Map.of("coherence.type", mode.name(),

@@ -26,7 +26,6 @@ import java.util.Optional;
 
 import io.micronaut.coherence.annotation.Name;
 
-import com.tangosol.coherence.config.Config;
 import com.tangosol.net.CacheFactory;
 import com.tangosol.net.Cluster;
 import com.tangosol.net.Coherence;
@@ -150,12 +149,18 @@ class CoherenceFactory {
                 } else {
                     coherence = Coherence.clientBuilder(builder.build(), cohMode).build();
                 }
-            } else if (coherence.getMode().isClusterMember()
-                    && coherence.getConfiguration().getDrainTimeout().isEmpty()
-                    && Config.getProperty(Coherence.PROP_DRAIN_TIMEOUT) != null) {
-                // The policy of an already constructed instance cannot be changed.
-                throw new IllegalStateException("The existing default member cannot honor " + Coherence.PROP_DRAIN_TIMEOUT
-                        + ". Let Micronaut create the member or configure it with buildForManagedServer().");
+            } else if (coherence.getMode().isClusterMember()) {
+                // An existing member cannot change policy. Let core parse the application's
+                // request without rediscovering sessions or overriding a programmatic default.
+                var requested = CoherenceConfiguration.builder().discoverSessions(false)
+                        .buildForManagedServer().getDrainTimeout();
+                var existing = coherence.getConfiguration().getDrainTimeout();
+                if (requested.isPresent() && !requested.equals(existing)) {
+                    throw new IllegalStateException("The existing default member has drain timeout "
+                            + existing.map(Object::toString).orElse("disabled") + " but "
+                            + Coherence.PROP_DRAIN_TIMEOUT + " requests " + requested.get()
+                            + ". Let Micronaut create the member or configure the same timeout.");
+                }
             }
             if (drainsOnShutdown(coherence)) {
                 if (coherence.getConfiguration().isShutdownHookEnabled()) {
