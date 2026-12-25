@@ -77,5 +77,7 @@ class CoherenceFactoryTest {
     @Test
     void shouldHaveExpectedType() {
         assertThat(coherence.getMode(), is(Coherence.Mode.ClusterMember));
+        assertThat(coherence.getConfiguration().getDrainTimeout().isEmpty(), is(true));
+        assertThat(coherence.getConfiguration().isShutdownHookEnabled(), is(true));
     }
 }

@@ -20,6 +20,9 @@ See the [Documentation](https://micronaut-projects.github.io/micronaut-coherence
 
 See the [Snapshot Documentation](https://micronaut-projects.github.io/micronaut-coherence/snapshot/guide/) for the current development docs.
 
+This development branch requires Coherence 27.01 or later. For planned scale-in, see [Safe member drain](src/main/docs/guide/bootstrap/safeDrain.adoc)
+and the [three-member HTTP example](examples/safe-drain/README.md).
+
 ## Snapshots and Releases
 
 Snapshots are automatically published to [Sonatype OSS]("https://s01.oss.sonatype.org/content/repositories/snapshots/") using [GitHub Actions](https://github.com/micronaut-projects/micronaut-coherence/actions).

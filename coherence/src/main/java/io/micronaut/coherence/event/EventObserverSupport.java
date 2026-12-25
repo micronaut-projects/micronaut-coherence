@@ -90,7 +90,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 /**
- * Manages registration of observer methods with {@link InterceptorRegistry}
+ * Manages registration of observer methods with {@link com.tangosol.net.events.InterceptorRegistry}
  * upon {@link ConfigurableCacheFactory} activation, and their subsequent un-registration on deactivation.
  *
  * @author Jonathan Knight

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<security-config xmlns="http://xmlns.oracle.com/coherence/coherence-security-config" version="1.0">
+    <allowed-classes>
+        <class name="io.micronaut.coherence.docs.model.Book" source="manual"/>
+        <class name="io.micronaut.coherence.docs.model.Order" source="manual"/>
+        <class name="io.micronaut.coherence.docs.model.Person" source="manual"/>
+        <class name="io.micronaut.coherence.docs.model.Product" source="manual"/>
+        <class name="io.micronaut.coherence.docs.transientinjection.InjectableBean" source="manual"/>
+    </allowed-classes>
+</security-config>

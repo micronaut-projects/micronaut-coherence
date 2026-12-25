@@ -1,0 +1,33 @@
+plugins {
+    id 'application'
+    id 'io.micronaut.build.internal.coherence-base'
+}
+
+application {
+    mainClass = 'example.Application'
+    applicationName = 'orders'
+    applicationDefaultJvmArgs = ['-Djava.net.preferIPv4Stack=true']
+}
+
+dependencies {
+    annotationProcessor mn.micronaut.inject.java
+    implementation projects.micronautCoherence
+    implementation libs.managed.coherence
+    implementation mn.micronaut.http.server.netty
+    runtimeOnly mnSerde.micronaut.serde.jackson
+    runtimeOnly mn.snakeyaml
+    runtimeOnly libs.slf4j.simple
+
+    testAnnotationProcessor mn.micronaut.inject.java
+    testImplementation mnTest.micronaut.test.junit5
+    testRuntimeOnly mnTest.junit.jupiter.engine
+    testRuntimeOnly mnTest.junit.platform.launcher
+}
+
+test {
+    useJUnitPlatform()
+    // Child JVMs need the application and the test-only shutdown observer.
+    doFirst {
+        systemProperty 'test.runtime.classpath', classpath.asPath
+    }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<security-config xmlns="http://xmlns.oracle.com/coherence/coherence-security-config" version="1.0">
+    <allowed-classes>
+        <class name="data.Person" source="manual"/>
+        <class name="data.PhoneNumber" source="manual"/>
+        <class name="io.micronaut.coherence.InjectorImplTest$BeanOne" source="manual"/>
+        <class name="io.micronaut.coherence.event.InterceptorsTest$Uppercase" source="manual" executable="true"/>
+        <class name="io.micronaut.coherence.event.MapListenerTest$Uppercase" source="manual" executable="true"/>
+    </allowed-classes>
+</security-config>

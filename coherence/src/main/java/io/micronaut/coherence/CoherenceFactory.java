@@ -1,5 +1,5 @@
 /*
- * Copyright 2017-2023 original authors
+ * Copyright 2017-2026 original authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import io.micronaut.coherence.annotation.Name;
 
+import com.tangosol.coherence.config.Config;
 import com.tangosol.net.CacheFactory;
 import com.tangosol.net.Cluster;
 import com.tangosol.net.Coherence;
@@ -33,6 +34,7 @@ import com.tangosol.net.CoherenceConfiguration;
 import com.tangosol.net.Session;
 import com.tangosol.net.SessionConfiguration;
 
+import io.micronaut.coherence.config.MicronautSystemPropertyResolver;
 import io.micronaut.coherence.event.CoherenceEventListenerProcessor;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.BeanContext;
@@ -41,8 +43,11 @@ import io.micronaut.context.annotation.Factory;
 import io.micronaut.context.annotation.Parameter;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.context.annotation.Prototype;
+import io.micronaut.context.event.ShutdownEvent;
 import io.micronaut.context.event.StartupEvent;
 import io.micronaut.core.annotation.Nullable;
+import io.micronaut.core.annotation.Order;
+import io.micronaut.core.order.Ordered;
 import io.micronaut.core.util.StringUtils;
 import io.micronaut.inject.InjectionPoint;
 import io.micronaut.inject.qualifiers.Qualifiers;
@@ -66,8 +71,7 @@ class CoherenceFactory {
 
     /**
      * Property controlling the overall {@code mode} of the Coherence instance.
-     * Value values are {@code ClusterMember} or {@code Client}.  If not configured,
-     * it will default to {@code ClusterMember}.
+     * Defaults to {@code ClusterMember}. Remote modes never apply the server drain policy.
      */
     @Property(name = "coherence.type", defaultValue = "ClusterMember")
     protected String mode;
@@ -77,13 +81,17 @@ class CoherenceFactory {
      */
     private final BeanContext beanContext;
 
+    // Retain the actual owner through shutdown, even if it has already left the registry.
+    private volatile Coherence drainingMember;
+
     /**
-     * Create a {@link CacheFactory} bean.
+     * Create the factory after the Coherence property resolver has been initialized.
      *
-     * @param beanContext  the micronaut bean context
+     * @param beanContext the Micronaut bean context
+     * @param resolver the resolver that exposes this context's environment to Coherence
      */
     @Inject
-    public CoherenceFactory(BeanContext beanContext) {
+    CoherenceFactory(BeanContext beanContext, MicronautSystemPropertyResolver resolver) {
         this.beanContext = beanContext;
     }
 
@@ -115,7 +123,7 @@ class CoherenceFactory {
      * @return the default {@link com.tangosol.net.Coherence} instance used by the Micronaut
      */
     @Singleton
-    @Bean(preDestroy = "close")
+    @Bean(preDestroy = "shutdownManaged")
     @Named()
     Coherence getCoherence(SessionConfiguration[] configurations,
                            SessionConfigurationProvider[] providers,
@@ -124,30 +132,53 @@ class CoherenceFactory {
 
         LOG.info("Creating default Coherence instance.");
 
-        // We need to check for an existing instance of Coherence.
-        // Even thought his method is annotated as @Singleton it "could" get called more than once
-        Coherence coherence = Coherence.getInstance(Coherence.DEFAULT_NAME);
-        if (coherence == null) {
-            synchronized (this) {
-                coherence = Coherence.getInstance(Coherence.DEFAULT_NAME);
-                if (coherence == null) {
-                    Coherence.Mode cohMode = getMode();
-                    CoherenceConfiguration cfg = CoherenceConfiguration.builder()
-                            .withSessions(CoherenceFactory.collectConfigurations(cohMode, configurations, providers))
-                            .withEventInterceptors(lifecycleListeners)
-                            .withEventInterceptors(listenerProcessor.getInterceptors())
-                            .build();
+        Coherence coherence;
+        synchronized (this) {
+            coherence = Coherence.getInstance(Coherence.DEFAULT_NAME);
+            if (coherence == null) {
+                Coherence.Mode cohMode = getMode();
+                CoherenceConfiguration.Builder builder = CoherenceConfiguration.builder()
+                        .withSessions(collectConfigurations(cohMode, configurations, providers))
+                        .withEventInterceptors(lifecycleListeners)
+                        .withEventInterceptors(listenerProcessor.getInterceptors());
 
-                    coherence = Coherence.Mode.Client.equals(cohMode)
-                                    ? Coherence.client(cfg)
-                                    : Coherence.clusterMember(cfg);
+                if (cohMode.isClusterMember()) {
+                    coherence = Coherence.clusterMember(builder.buildForManagedServer());
+                } else if (cohMode == Coherence.Mode.Client) {
+                    // Preserve Coherence's own selection via the coherence.client property.
+                    coherence = Coherence.client(builder.build());
+                } else {
+                    coherence = Coherence.clientBuilder(builder.build(), cohMode).build();
                 }
+            } else if (coherence.getMode().isClusterMember()
+                    && coherence.getConfiguration().getDrainTimeout().isEmpty()
+                    && Config.getProperty(Coherence.PROP_DRAIN_TIMEOUT) != null) {
+                // The policy of an already constructed instance cannot be changed.
+                throw new IllegalStateException("The existing default member cannot honor " + Coherence.PROP_DRAIN_TIMEOUT
+                        + ". Let Micronaut create the member or configure it with buildForManagedServer().");
+            }
+            if (drainsOnShutdown(coherence)) {
+                if (coherence.getConfiguration().isShutdownHookEnabled()) {
+                    throw new IllegalStateException("Use buildForManagedServer() for a Micronaut-managed draining member");
+                }
+                drainingMember = coherence;
             }
         }
 
-        // start Coherence and wait for it to be started
-        coherence.start().join();
-        return coherence;
+        try {
+            coherence.start().join();
+            return coherence;
+        } catch (RuntimeException failure) {
+            // A failed factory method has no bean destruction callback.
+            if (drainingMember == coherence) {
+                try {
+                    coherence.shutdownManaged();
+                } catch (RuntimeException cleanupFailure) {
+                    failure.addSuppressed(cleanupFailure);
+                }
+            }
+            throw failure;
+        }
     }
 
     /**
@@ -207,7 +238,7 @@ class CoherenceFactory {
                                                                   SessionConfigurationProvider[] providers) {
 
         List<SessionConfiguration> allConfigs = new ArrayList<>(Arrays.asList(configurations));
-        boolean filterServerSessions = Coherence.Mode.Client.equals(mode);
+        boolean filterServerSessions = !mode.isClusterMember();
 
         Arrays.stream(providers)
                 .filter(p -> {
@@ -234,8 +265,28 @@ class CoherenceFactory {
         return configMap.values();
     }
 
+    private static boolean drainsOnShutdown(Coherence coherence) {
+        return coherence.getMode().isClusterMember() && coherence.getConfiguration().getDrainTimeout().isPresent();
+    }
+
     /**
-     * Ensure that Coherence is fully shutdown when the application context is closed.
+     * Wait for graceful shutdown listeners, then drain before Micronaut destroys beans.
+     * The bean destruction callback also covers destruction without a shutdown event.
+     *
+     * @param event the application context shutdown event
+     */
+    @EventListener
+    @Order(Ordered.LOWEST_PRECEDENCE)
+    void onShutdownEvent(ShutdownEvent event) {
+        Coherence member = drainingMember;
+        if (member != null) {
+            member.shutdownManaged();
+        }
+    }
+
+    /**
+     * Release shared resources on ordinary shutdown. A draining member manages its own
+     * cleanup and must never be retried by another context's global cleanup.
      * <p>This behaviour can be overridden by setting the configuration property
      * {@code coherence.micronaut.autoCleanup} to {@code false}.</p>
      *
@@ -245,7 +296,8 @@ class CoherenceFactory {
     public void shutdownCoherence(ApplicationContext ctx) {
         Boolean cleanUp = ctx.getEnvironment().getProperty("coherence.micronaut.autoCleanup", Boolean.class)
                 .orElse(Boolean.TRUE);
-        if (cleanUp) {
+        if (cleanUp && drainingMember == null
+                && Coherence.getInstances().stream().noneMatch(CoherenceFactory::drainsOnShutdown)) {
             LOG.info("Stopping Coherence");
             Coherence.closeAll();
             LOG.info("Stopped Coherence");

@@ -1,5 +1,18 @@
 = Breaking Changes
 
+== Unreleased
+
+=== Coherence runtime requirement
+
+Use Coherence 27.01 or later at compile time and runtime, including in client applications.
+The integration calls the shared lifecycle API directly even when drain is disabled.
+Remove older Coherence version overrides and align the Coherence modules in your application.
+
+Coherence checks application types during deserialization.
+Package a `META-INF/coherence/security-config.xml` with the types that cross the wire,
+including custom HTTP session attributes. Register remote processors as executable only when needed.
+See the example registrations under `coherence/src/test/resources/META-INF/coherence`.
+
 == 5.2.0
 
 === Micronaut Data annotation processor is no longer a transitive dependency
