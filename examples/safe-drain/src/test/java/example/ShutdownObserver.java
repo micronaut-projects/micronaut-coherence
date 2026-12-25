@@ -92,8 +92,16 @@ class ShutdownObserver implements GracefulShutdownCapable {
             assertTrue(result.isReadyToStop());
             assertEquals(2, result.getAttempt());
             Files.createFile(directory.resolve("resumed"));
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
+        } catch (Exception | AssertionError failure) {
+            work.completeExceptionally(failure);
+            // The parent must also see failures after graceful work has completed.
+            try {
+                var file = Files.writeString(directory.resolve("failure.tmp"), failure.toString());
+                Files.move(file, directory.resolve("failure"));
+            } catch (IOException e) {
+                failure.addSuppressed(e);
+            }
+            throw new IllegalStateException(failure);
         }
     }
 

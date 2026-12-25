@@ -68,8 +68,8 @@ class SafeDrainTest {
             assertFalse(Files.exists(directory.resolve("destroyed")));
 
             launch("replacement");
+            awaitFile(target, "resumed");
             assertTrue(target.waitFor(90, TimeUnit.SECONDS), directory::toString);
-            assertTrue(Files.exists(directory.resolve("resumed")), directory::toString);
             assertTrue(Files.exists(directory.resolve("destroyed")), directory::toString);
             request(client, "first", false);
         } finally {
@@ -101,7 +101,11 @@ class SafeDrainTest {
 
     private void awaitFile(Process child, String name) throws Exception {
         Path marker = directory.resolve(name);
-        ShutdownObserver.await(() -> Files.exists(marker) || !child.isAlive());
+        Path failure = directory.resolve("failure");
+        ShutdownObserver.await(() -> Files.exists(marker) || Files.exists(failure) || !child.isAlive());
+        if (Files.exists(failure)) {
+            throw new AssertionError(Files.readString(failure) + ", see logs in " + directory);
+        }
         assertTrue(Files.exists(marker), () -> "Missing " + name + ", see logs in " + directory);
     }
 
