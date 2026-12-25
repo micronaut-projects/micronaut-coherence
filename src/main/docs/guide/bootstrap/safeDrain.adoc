@@ -1,0 +1,86 @@
+For planned maintenance or scale-in, enable drain on the storage member you intend to stop.
+Coherence transfers its primary and backup partitions to eligible survivors before the member
+leaves the cluster. Drain is disabled by default.
+
+=== Configure the member
+
+All cluster members must support drain. Use Coherence 27.01 or later.
+Each affected partitioned service needs synchronous backups, at least one backup, and a
+supported partition assignment strategy. With one backup, keep at least two eligible storage
+members running after removal. Provide enough capacity to preserve the current placement
+across machines, racks or sites.
+
+Add the following settings to the target member's `application.yml`.
+
+[configuration]
+----
+micronaut:
+  lifecycle:
+    graceful-shutdown:
+      enabled: true
+coherence:
+  type: ClusterMember
+  server:
+    drain:
+      timeout: 2m
+----
+
+Alternatively, set `-Dcoherence.server.drain.timeout=2m` or `COHERENCE_SERVER_DRAIN_TIMEOUT=2m`.
+Coherence reads the timeout once when Micronaut creates the member. Use a duration with units
+from `1ms` through `7d`. An invalid value, including zero, fails startup. Omit the property
+for ordinary shutdown. Remote clients ignore the server setting.
+Inspect `coherence.getConfiguration().getDrainTimeout()` on the injected `Coherence`
+instance to check which timeout the member selected.
+
+Micronaut graceful shutdown is optional. Enable it to let work such as active HTTP requests
+finish before drain starts. It has its own grace period.
+
+=== Stop and recover a member
+
+In an embedded HTTP server started with `Micronaut.run`, send `SIGTERM` to the process.
+If you manage an `ApplicationContext` yourself, close it explicitly.
+For a draining member, `buildForManagedServer()` disables Coherence's independent JVM hook.
+Micronaut calls `Coherence.shutdownManaged()` during the context shutdown event, after
+graceful shutdown and before destroying beans. Avoid adding a competing shutdown hook
+or calling `Coherence.closeAll()` from a listener.
+
+If you create the default draining member yourself before Micronaut starts, use
+`CoherenceConfiguration.builder().withDrainOnShutdown(timeout).buildForManagedServer()`.
+If you also set `coherence.server.drain.timeout`, it must match the existing member's timeout.
+Micronaut rejects a missing or conflicting policy and a competing JVM shutdown hook.
+
+Micronaut shuts down its own bean even with `coherence.micronaut.autoCleanup=false`.
+When any registered member has a drain policy, Micronaut skips global cleanup even
+with `autoCleanup=true`. This prevents a different context from retrying a failed drain.
+Close any additional named clients or instances you create yourself.
+
+The timeout limits one evacuation attempt. If the attempt times out or fails, the member
+continues serving storage and shutdown can wait indefinitely. Keep a management path
+available independently of the application HTTP server, which may already have stopped.
+
+. Inspect the local member's current drain and the blocked services through Coherence management.
+. Restore capacity or correct the placement problem. Check the member UUID and operation ID
+  before resuming the retained drain through Coherence management or `MemberDrain.resume`.
+. Wait for the member to exit. Coherence rechecks readiness after a successful resume.
+  Repeated shutdown notifications do not retry a failed attempt.
+
+See https://github.com/oracle/coherence/blob/main/prj/docs/core/08_safe_member_drain.adoc#recover-drain[Recover from a Timeout]
+for the recovery procedure and examples.
+
+IMPORTANT: A forced process kill bypasses this protection. If the platform enforces a
+termination deadline, drain and verify readiness before requesting termination.
+Remove one member at a time and plan a separate procedure to stop the whole cluster.
+
+=== Try it locally
+
+The
+ifdef::env-github[]
+link:../../../../../examples/safe-drain/README.md[orders example]
+endif::[]
+ifndef::env-github[]
+https://github.com/micronaut-projects/micronaut-coherence/tree/HEAD/examples/safe-drain[orders example]
+endif::[]
+runs three Micronaut HTTP servers on loopback. Write an order through the target,
+stop that process, then read the order through a survivor. The example also includes
+a regression test that removes capacity, observes a timeout, and resumes the drain
+after a replacement joins.

@@ -1,0 +1,4 @@
+coherence:
+  server:
+    drain:
+      timeout: 2m

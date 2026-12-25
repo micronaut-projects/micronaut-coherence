@@ -1,5 +1,5 @@
 [versions]
-managed-coherence = "26.07"
+managed-coherence = "27.01"
 
 bedrock = "7.0.9"
 hamcrest = "3.0"

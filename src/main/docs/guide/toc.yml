@@ -9,6 +9,7 @@ bootstrap:
   defaultSession: Using the Default Session
   multiple: Configure Multiple Sessions
   configuration: Session Configuration Properties
+  safeDrain: Safe Member Drain
 repository:
   title: Micronaut Data with Coherence
   limitations:

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<security-config xmlns="http://xmlns.oracle.com/coherence/coherence-security-config" version="1.0">
+    <allowed-classes>
+        <class name="io.micronaut.coherence.data.model.Author" source="manual"/>
+        <class name="io.micronaut.coherence.data.model.Book" source="manual"/>
+        <class name="io.micronaut.coherence.data.model.MutationsBook" source="manual"/>
+        <!-- The test books carry GregorianCalendar publication dates. -->
+        <class name="sun.util.calendar.ZoneInfo" source="manual"/>
+    </allowed-classes>
+</security-config>

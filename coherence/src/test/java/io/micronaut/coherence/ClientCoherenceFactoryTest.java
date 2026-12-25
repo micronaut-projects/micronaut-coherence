@@ -19,6 +19,7 @@ import com.tangosol.net.Coherence;
 import com.tangosol.net.Session;
 import io.micronaut.coherence.annotation.Name;
 import io.micronaut.context.BeanContext;
+import io.micronaut.context.annotation.Property;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+@Property(name = Coherence.PROP_DRAIN_TIMEOUT, value = "invalid-for-a-server")
 @MicronautTest(propertySources = "classpath:client-sessions.yaml")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ClientCoherenceFactoryTest {
@@ -62,5 +64,7 @@ class ClientCoherenceFactoryTest {
     @Test
     void shouldHaveExpectedType() {
         assertThat(coherence.getMode(), is(Coherence.Mode.Client));
+        assertThat(coherence.getConfiguration().getDrainTimeout().isEmpty(), is(true));
+        assertThat(coherence.getConfiguration().isShutdownHookEnabled(), is(true));
     }
 }

@@ -1,0 +1,18 @@
+micronaut:
+  server:
+    host: 127.0.0.1
+  application:
+    name: orders
+  lifecycle:
+    graceful-shutdown:
+      enabled: true
+coherence:
+  cluster: micronaut-orders
+  clusterport: 37574
+  localhost: 127.0.0.1
+  wka: 127.0.0.1
+  ttl: 0
+  sessions:
+    default:
+      type: server
+      config: orders-cache-config.xml
