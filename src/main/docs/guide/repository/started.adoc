@@ -2,18 +2,23 @@
 
 If you're using Gradle for your build, add the following dependencies (in addition to existing micronaut configuration).
 
-NOTE: `coherence-data` is included on the annotation processor path because it contributes repository configuration
+NOTE: `micronaut-coherence-data` is included on the annotation processor path because it contributes repository configuration
 metadata consumed by `micronaut-data-processor`.
+
+[.multi-language-text.lang-scala]
+--
+NOTE: Scala has no annotation processor path. The https://micronaut-projects.github.io/micronaut-scala/latest/guide/#buildTools[Micronaut Scala] compiler plugin finds the processors on the compile classpath, so declare `micronaut-data-processor` with `compileOnly` (Gradle) or the `provided` scope (Maven). `micronaut-coherence-data` is there already as an implementation dependency.
+--
 
 [source]
 .build.gradle
 ----
-annotationProcessor("io.micronaut.coherence.data:coherence-data:${version}")
+annotationProcessor("io.micronaut.coherence:micronaut-coherence-data:${version}")
 annotationProcessor("io.micronaut.data:micronaut-data-processor:${micronautDataVersion}")
 ...
-implementation("io.micronaut.coherence.data:coherence-data:${version}");
+implementation("io.micronaut.coherence:micronaut-coherence-data:${version}")
 ...
-testAnnotationProcessor("io.micronaut.coherence.data:coherence-data:${version}")
+testAnnotationProcessor("io.micronaut.coherence:micronaut-coherence-data:${version}")
 testAnnotationProcessor("io.micronaut.data:micronaut-data-processor:${micronautDataVersion}")
 ----
 
