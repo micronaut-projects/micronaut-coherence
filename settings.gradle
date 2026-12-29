@@ -22,6 +22,7 @@ include 'test-suite'
 include 'test-suite-groovy'
 include 'test-suite-kotlin'
 include 'test-suite-python'
+include 'test-suite-typescript'
 enableFeaturePreview 'TYPESAFE_PROJECT_ACCESSORS'
 
 micronautBuild {
@@ -32,4 +33,6 @@ micronautBuild {
     importMicronautCatalog("micronaut-reactor")
     importMicronautCatalog("micronaut-session")
     importMicronautCatalog("micronaut-serde")
+    // until Micronaut Core 5.4.0 is released
+    requiresDevelopmentVersion("micronaut-core", "claude/typescript-spike-tsc-api")
 }

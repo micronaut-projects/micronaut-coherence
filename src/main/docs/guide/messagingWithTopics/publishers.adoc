@@ -12,12 +12,18 @@ snippet::io.micronaut.coherence.docs.messaging.ProductClient[tags="imports,clazz
 [.lang-python]
 NOTE: Python has no method overloading, so the publisher method with the dynamic topic parameter has a distinct name (`send_product_to`).
 
+[.lang-typescript]
+NOTE: In TypeScript the publisher method with the dynamic topic parameter has a distinct name (`sendProductTo`).
+
 
 At compile time Micronaut will produce an implementation of the above interface. You can retrieve an instance of `ProductClient` either by looking up the bean from the `ApplicationContext` or by injecting the bean with `@Inject`:
 
 snippet::io.micronaut.coherence.docs.messaging.MessagingTest[tags="usage"]
 
 Note that since the sendProduct method returns void this means the method will send the message and block until the message has been sent. You can return a `Future` to support non-blocking message delivery.
+
+[.lang-typescript]
+NOTE: The TypeScript methods return a `Promise`, which is the counterpart of a `Future`: the event loop does not wait until the message has been sent, and the promise is rejected if that fails.
 
 === Reactive and Non-Blocking Method Definitions
 
@@ -39,6 +45,9 @@ The implementation will return a Reactor `Flux` that when subscribed to will sub
 
 [.lang-python]
 NOTE: In Python the reactive parameters and return types are declared as Reactive Streams `Publisher` type hints, and wrapped with `Mono.from_(...)` / `Flux.from_(...)` when a Reactor operator is needed.
+
+[.lang-typescript]
+NOTE: In TypeScript an `AsyncIterable` takes the place of a `Flux`, for example what an `async *` function returns. Read the result with `for await`: nothing is sent before that.
 
 ==== Other Reactive Types
 

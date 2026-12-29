@@ -1,0 +1,15 @@
+plugins {
+    id 'io.micronaut.build.internal.coherence-test-suite'
+    id 'io.micronaut.build.internal.typescript'
+}
+
+// The examples of the guide, in TypeScript.
+dependencies {
+    // The Java class that Micronaut injects after its deserialization, in src/test/java
+    testAnnotationProcessor mn.micronaut.inject.java
+
+    typescriptCompiler mnData.micronaut.data.processor
+    typescriptCompiler projects.micronautCoherenceData
+
+    testImplementation "io.micronaut:micronaut-context-typescript"
+}

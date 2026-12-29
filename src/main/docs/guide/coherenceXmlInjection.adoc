@@ -34,6 +34,9 @@ snippet::io.micronaut.coherence.docs.xmlinjection.MyInterceptor[tags="imports,cl
 [.lang-python]
 NOTE: Coherence reads the `@Interceptor` and `@EntryEvents` annotations reflectively from the Java class of the interceptor, so the Python class declares the `@AllowsReflection` hint (`micronaut.core.annotation`), which copies them onto the generated Java class.
 
+[.lang-typescript]
+NOTE: Coherence reads the `@Interceptor` and `@EntryEvents` annotations reflectively from the Java class of the interceptor, so the TypeScript class declares the `@AllowsReflection` hint, which copies them onto the generated Java class. Coherence waits for `onEvent`, so do not block the event loop there, for example with a call to a `NamedMap`.
+
 This bean can be referenced in the cache configuration file, for example as an interceptor in a cache mapping:
 
 [source,xml]

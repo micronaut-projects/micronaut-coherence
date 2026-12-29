@@ -23,7 +23,10 @@ all intents and purposes.
 All you need to do is add it to the `implements` clause of your class in order for injection on deserialization to
 kick in:
 
-snippet::io.micronaut.coherence.docs.transientinjection.InjectableBean[tags="imports,clazz"]
+snippet::io.micronaut.coherence.docs.transientinjection.InjectableBean[tags="imports,clazz", languages="java,kotlin,groovy,python"]
+
+[.lang-typescript]
+NOTE: Write such a class in Java: Coherence creates its objects when it deserializes them, and an object of a TypeScript class that is created this way gets no injected fields. The beans that are injected into it, such as `ToUpperConverter` below, can be TypeScript classes.
 
 [.lang-python]
 NOTE: In Python the class is also `@Introspected`: the Java class generated for an introspected Python class is `java.io.Serializable`, and its serialized form consists of the introspected properties (`text`), from which the Python object is recreated after deserialization.
